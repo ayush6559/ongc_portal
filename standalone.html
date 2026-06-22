@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONGC Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'ongc-blue': '#003B7A',
+            'ongc-orange': '#FF6B35'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function Login({ onLogin }) {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        onLogin();
+      };
+
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+            <div className="text-center mb-8">
+              <div className="w-20 h-20 bg-ongc-blue rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-white text-2xl font-bold">ONGC</span>
+              </div>
+              <h1 className="text-2xl font-bold text-gray-800">ONGC Portal Login</h1>
+              <p className="text-gray-500 mt-2">Enter your credentials</p>
+            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                  required
+                />
+              </div>
+              <div className="mb-6">
+                <label className="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-ongc-blue text-white font-bold py-2 px-4 rounded-lg hover:bg-ongc-blue/90 transition-colors"
+              >
+                Login
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function Header({ onLogout }) {
+      return (
+        <header className="bg-white shadow-sm border-b">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-ongc-blue rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold">ONGC</span>
+              </div>
+              <h1 className="text-xl font-bold text-gray-800">ONGC Dehradun Portal</h1>
+            </div>
+            <button
+              onClick={onLogout}
+              className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+        </header>
+      );
+    }
+
+    function Sidebar({ currentPage, onNavigate }) {
+      return (
+        <aside className="w-64 bg-white border-r min-h-screen">
+          <nav className="p-4">
+            <ul className="space-y-2">
+              <li>
+                <button
+                  onClick={() => onNavigate('dashboard')}
+                  className={`w-full text-left flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                    currentPage === 'dashboard' ? 'bg-ongc-blue/10 text-ongc-blue' : 'text-gray-700 hover:bg-ongc-blue/10 hover:text-ongc-blue'
+                  }`}
+                >
+                  <span>Dashboard</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('submission')}
+                  className={`w-full text-left flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                    currentPage === 'submission' ? 'bg-ongc-blue/10 text-ongc-blue' : 'text-gray-700 hover:bg-ongc-blue/10 hover:text-ongc-blue'
+                  }`}
+                >
+                  <span>New Submission</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('submissions')}
+                  className={`w-full text-left flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                    currentPage === 'submissions' ? 'bg-ongc-blue/10 text-ongc-blue' : 'text-gray-700 hover:bg-ongc-blue/10 hover:text-ongc-blue'
+                  }`}
+                >
+                  <span>View Submissions</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </aside>
+      );
+    }
+
+    function Dashboard({ onNavigate }) {
+      return (
+        <div className="min-h-screen bg-gray-50">
+          <Header onLogout={() => window.location.reload()} />
+          <div className="flex">
+            <Sidebar currentPage="dashboard" onNavigate={onNavigate} />
+            <main className="flex-1 p-8">
+              <h2 className="text-2xl font-bold text-gray-800 mb-8">Dashboard Overview</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                  <h3 className="text-sm text-gray-500 mb-2">Total Submissions</h3>
+                  <p className="text-3xl font-bold text-ongc-blue">{JSON.parse(localStorage.getItem('submissions') || '[]').length}</p>
+                </div>
+                <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                  <h3 className="text-sm text-gray-500 mb-2">Pending Approvals</h3>
+                  <p className="text-3xl font-bold text-orange-500">7</p>
+                </div>
+                <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+                  <h3 className="text-sm text-gray-500 mb-2">Completed Exports</h3>
+                  <p className="text-3xl font-bold text-green-600">15</p>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => onNavigate('submission')}
+                  className="bg-ongc-blue text-white font-semibold py-3 px-6 rounded-lg hover:bg-ongc-blue/90 transition-colors"
+                >
+                  New Submission
+                </button>
+                <button
+                  onClick={() => onNavigate('submissions')}
+                  className="bg-white border border-ongc-blue text-ongc-blue font-semibold py-3 px-6 rounded-lg hover:bg-ongc-blue/5 transition-colors"
+                >
+                  View Submissions
+                </button>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    function SubmissionForm({ onNavigate }) {
+      const [currentStep, setCurrentStep] = useState(1);
+      const [formData, setFormData] = useState({
+        step1: { cpf: '', name: '', designation: '', location: '', email: '', phone: '' },
+        step2: { trgNo: '', trainingName: '', vendor: '', instructor: '', venue: '', dateFrom: '', dateTo: '', nod: 0, method: '', totalDays: '', remarks: '' }
+      });
+
+      const handleStep1Change = (e) => {
+        setFormData(prev => ({ ...prev, step1: { ...prev.step1, [e.target.name]: e.target.value } }));
+      };
+
+      const handleStep2Change = (e) => {
+        setFormData(prev => ({ ...prev, step2: { ...prev.step2, [e.target.name]: e.target.value } }));
+      };
+
+      const handleSubmit = () => {
+        const submissions = JSON.parse(localStorage.getItem('submissions') || '[]');
+        submissions.push({
+          id: Date.now(),
+          ...formData.step1,
+          ...formData.step2,
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem('submissions', JSON.stringify(submissions));
+        alert('Submission successful!');
+        onNavigate('submissions');
+      };
+
+      return (
+        <div className="min-h-screen bg-gray-50">
+          <Header onLogout={() => window.location.reload()} />
+          <div className="flex">
+            <Sidebar currentPage="submission" onNavigate={onNavigate} />
+            <main className="flex-1 p-8">
+              <div className="max-w-3xl mx-auto">
+                <h2 className="text-2xl font-bold text-gray-800 mb-8">New Submission</h2>
+
+                <div className="mb-8">
+                  <div className="flex items-center justify-between">
+                    {[1, 2, 3].map(step => (
+                      <div key={step} className="flex items-center">
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                            step <= currentStep ? 'bg-ongc-blue text-white' : 'bg-gray-200 text-gray-500'
+                          }`}
+                        >
+                          {step}
+                        </div>
+                        {step < 3 && (
+                          <div
+                            className={`w-24 h-1 mx-4 ${step < currentStep ? 'bg-ongc-blue' : 'bg-gray-200'}`}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-between mt-2 text-sm">
+                    <span className="text-center w-10">Personal Info</span>
+                    <span className="text-center w-10 -ml-10">Training Details</span>
+                    <span className="text-center w-10">Review</span>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-8 border border-gray-200">
+                  {currentStep === 1 && (
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold mb-4">Personal Information</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {Object.entries(formData.step1).map(([key, value]) => (
+                          <div key={key}>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              {key.charAt(0).toUpperCase() + key.slice(1)}
+                            </label>
+                            <input
+                              type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+                              name={key}
+                              value={value}
+                              onChange={handleStep1Change}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                              required
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentStep === 2 && (
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold mb-4">Training Details</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {['trgNo', 'trainingName', 'vendor', 'instructor', 'venue', 'dateFrom', 'dateTo', 'nod', 'method', 'totalDays', 'remarks'].map(key => (
+                          <div key={key} className={key === 'remarks' ? 'md:col-span-2' : ''}>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              {key === 'trgNo' ? 'TRG No' : key === 'trainingName' ? 'Training Name' : key === 'nod' ? 'No. of Days' : key === 'totalDays' ? 'Total Days (Time)' : key.charAt(0).toUpperCase() + key.slice(1)}
+                            </label>
+                            {key === 'method' ? (
+                              <select
+                                name={key}
+                                value={formData.step2[key]}
+                                onChange={handleStep2Change}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                                required
+                              >
+                                <option value="">Select Method</option>
+                                <option value="Offline">Offline</option>
+                                <option value="Online">Online</option>
+                              </select>
+                            ) : key === 'dateFrom' || key === 'dateTo' ? (
+                              <input
+                                type="date"
+                                name={key}
+                                value={formData.step2[key]}
+                                onChange={handleStep2Change}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                                required
+                              />
+                            ) : key === 'nod' ? (
+                              <input
+                                type="number"
+                                name={key}
+                                value={formData.step2[key]}
+                                onChange={handleStep2Change}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                                required
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                name={key}
+                                value={formData.step2[key]}
+                                onChange={handleStep2Change}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ongc-blue"
+                                required={key !== 'remarks'}
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentStep === 3 && (
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold mb-4">Review & Confirm</h3>
+                      <div className="bg-gray-50 rounded-lg p-6 space-y-3">
+                        <h4 className="font-medium text-gray-800">Personal Information</h4>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          {Object.entries(formData.step1).map(([key, value]) => (
+                            <div key={key}>
+                              <span className="text-gray-500">{key.charAt(0).toUpperCase() + key.slice(1)}:</span> {value}
+                            </div>
+                          ))}
+                        </div>
+                        <h4 className="font-medium text-gray-800 mt-4">Training Details</h4>
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          {Object.entries(formData.step2).map(([key, value]) => (
+                            <div key={key}>
+                              <span className="text-gray-500">
+                                {key === 'trgNo' ? 'TRG No' : key === 'trainingName' ? 'Training Name' : key === 'nod' ? 'No. of Days' : key === 'totalDays' ? 'Total Days (Time)' : key.charAt(0).toUpperCase() + key.slice(1)}:
+                              </span> {value}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between mt-8">
+                    {currentStep > 1 && (
+                      <button
+                        onClick={() => setCurrentStep(prev => prev - 1)}
+                        className="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors"
+                      >
+                        Previous
+                      </button>
+                    )}
+                    <div className="flex-1" />
+                    {currentStep < 3 ? (
+                      <button
+                        onClick={() => setCurrentStep(prev => prev + 1)}
+                        className="bg-ongc-blue text-white px-6 py-2 rounded-lg hover:bg-ongc-blue/90 transition-colors"
+                      >
+                        Next
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleSubmit}
+                        className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                      >
+                        Submit
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    function ViewSubmissions({ onNavigate }) {
+      const [submissions, setSubmissions] = useState([]);
+
+      useEffect(() => {
+        setSubmissions(JSON.parse(localStorage.getItem('submissions') || '[]'));
+      }, []);
+
+      const exportToExcel = () => {
+        const data = submissions.map(sub => ({
+          CPF: sub.cpf,
+          NAME: sub.name,
+          Designation: sub.designation,
+          Location: sub.location,
+          'TRG_NO': sub.trgNo,
+          'Training_Name': sub.trainingName,
+          Vendor: sub.vendor,
+          Instructor: sub.instructor,
+          Venue: sub.venue,
+          DateFrom: sub.dateFrom,
+          DateTo: sub.dateTo,
+          NOD: sub.nod,
+          Method: sub.method,
+          'Total Days': sub.totalDays,
+          Remarks: sub.remarks,
+          'e-mail': sub.email,
+          Phone: sub.phone
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Nominations');
+        XLSX.writeFile(wb, 'ONGC_Nominations.xlsx');
+      };
+
+      return (
+        <div className="min-h-screen bg-gray-50">
+          <Header onLogout={() => window.location.reload()} />
+          <div className="flex">
+            <Sidebar currentPage="submissions" onNavigate={onNavigate} />
+            <main className="flex-1 p-8">
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-800">View Submissions</h2>
+                {submissions.length > 0 && (
+                  <button
+                    onClick={exportToExcel}
+                    className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                  >
+                    Export to Excel
+                  </button>
+                )}
+              </div>
+
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">CPF</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Training</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Method</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date From</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date To</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {submissions.map(sub => (
+                      <tr key={sub.id} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.cpf}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.name}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.trainingName}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.method}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.dateFrom}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{sub.dateTo}</td>
+                      </tr>
+                    ))}
+                    {submissions.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                          No submissions found - go to New Submission to add one!
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [currentPage, setCurrentPage] = useState('dashboard');
+
+      useEffect(() => {
+        const savedLogin = localStorage.getItem('ongcPortalLoggedIn');
+        if (savedLogin === 'true') {
+          setIsLoggedIn(true);
+        }
+      }, []);
+
+      const handleLogin = () => {
+        localStorage.setItem('ongcPortalLoggedIn', 'true');
+        setIsLoggedIn(true);
+      };
+
+      const renderPage = () => {
+        if (!isLoggedIn) return <Login onLogin={handleLogin} />;
+        switch (currentPage) {
+          case 'dashboard':
+            return <Dashboard onNavigate={setCurrentPage} />;
+          case 'submission':
+            return <SubmissionForm onNavigate={setCurrentPage} />;
+          case 'submissions':
+            return <ViewSubmissions onNavigate={setCurrentPage} />;
+          default:
+            return <Dashboard onNavigate={setCurrentPage} />;
+        }
+      };
+
+      return renderPage();
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
